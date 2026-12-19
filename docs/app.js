@@ -188,6 +188,7 @@ var LOTE=80,mostrados=0,filtradas=[],empIniciado=false;
 function iniEmpresas(){ if(empIniciado)return; empIniciado=true;
   $("#e-contagem").textContent="Carregando lista de empresas…";
   carregar("dados/empresas.json?v=3").then(function(d){EMPRESAS=d;
+    for(var i=0;i<d.length;i++){d[i]._n=normal(d[i][1]); d[i]._d=String(d[i][0]).replace(/\D/g,"");}
     kpisEm("#e-kpis",[
       [nf(RESUMO.empresas),"empresas"],
       [compact(RESUMO.total),"em incentivos"],
@@ -211,38 +212,44 @@ function aplicarFiltro(){
     if(soDeve && !e[6]) return false;
     if(soEm && !e[7]) return false;
     if(!q) return true;
-    if(normal(e[1]).indexOf(q)>=0) return true;
-    if(qd.length>=3 && e[0].replace(/\D/g,"").indexOf(qd)>=0) return true;
+    if(e._n.indexOf(q)>=0) return true;
+    if(qd.length>=3 && e._d.indexOf(qd)>=0) return true;
     return false;});
   var o=$("#f-ordem").value;
   if(o==="total")filtradas.sort(function(a,b){return b[3]-a[3];});
   else if(o==="totalasc")filtradas.sort(function(a,b){return a[3]-b[3];});
   else if(o==="deve")filtradas.sort(function(a,b){return (b[6]||0)-(a[6]||0);});
-  else if(o==="nome")filtradas.sort(function(a,b){return a[1].localeCompare(b[1],"pt-BR");});
-  renderEmp(LOTE);
+  else if(o==="nome")filtradas.sort(function(a,b){return a._n<b._n?-1:(a._n>b._n?1:0);});
+  mostrados=0; renderEmp(LOTE);
+}
+function linhaEmp(e,i){
+  var badges=(e[6]?'<span class="badge badge-deve">deve</span>':'')+(e[7]?'<span class="badge badge-emenda">emenda</span>':'');
+  return '<tr data-cnpj="'+e[0]+'" data-nome="'+esc(e[1])+'"><td class="num sub">'+(i+1)+'</td>'+
+    '<td class="quebra"><b>'+esc(e[1])+'</b> '+badges+'<div class="sub">'+e[0]+'</div></td>'+
+    '<td class="num">'+compact(e[3])+'</td>'+
+    '<td class="num"'+(e[6]?' style="color:'+COR.vermelho+'"':'')+'>'+(e[6]?compact(e[6]):"—")+'</td>'+
+    '<td class="sub">'+periodo(e[4],e[5])+'</td></tr>';
 }
 function renderEmp(ate){
-  mostrados=Math.min(ate,filtradas.length);
-  var h='<thead><tr><th>#</th><th>Empresa</th><th class="num">Incentivo</th><th class="num">Deve à União</th><th>Período</th></tr></thead><tbody>';
-  for(var i=0;i<mostrados;i++){var e=filtradas[i];
-    var badges=(e[6]?'<span class="badge badge-deve">deve</span>':'')+(e[7]?'<span class="badge badge-emenda">emenda</span>':'');
-    h+='<tr data-cnpj="'+e[0]+'" data-nome="'+esc(e[1])+'"><td class="num sub">'+(i+1)+'</td>'+
-      '<td class="quebra"><b>'+esc(e[1])+'</b> '+badges+'<div class="sub">'+e[0]+'</div></td>'+
-      '<td class="num">'+compact(e[3])+'</td>'+
-      '<td class="num"'+(e[6]?' style="color:'+COR.vermelho+'"':'')+'>'+(e[6]?compact(e[6]):"—")+'</td>'+
-      '<td class="sub">'+periodo(e[4],e[5])+'</td></tr>';
+  var tab=$("#e-tab");
+  if(mostrados===0){
+    tab.innerHTML='<thead><tr><th>#</th><th>Empresa</th><th class="num">Incentivo</th><th class="num">Deve à União</th><th>Período</th></tr></thead><tbody></tbody>';
+    ligarFichaTab("#e-tab");
   }
-  h+='</tbody>'; $("#e-tab").innerHTML=h;
-  ligarFichaTab("#e-tab");
+  var tb=tab.querySelector("tbody"), novo=Math.min(ate,filtradas.length), frag="";
+  for(var i=mostrados;i<novo;i++) frag+=linhaEmp(filtradas[i],i);
+  if(frag) tb.insertAdjacentHTML("beforeend",frag);
+  mostrados=novo;
   $("#e-contagem").textContent=nf(filtradas.length)+" empresa(s) · mostrando "+nf(mostrados);
   $("#e-mais").hidden=mostrados>=filtradas.length;
 }
 
 /* ---------- FICHA ---------- */
-function ligarFicha(sel){$$(sel+" li").forEach(function(li){
-  li.addEventListener("click",function(){abrirFicha(li.dataset.cnpj,li.dataset.nome);});});}
-function ligarFichaTab(sel){$$(sel+" tbody tr").forEach(function(tr){
-  tr.addEventListener("click",function(){abrirFicha(tr.dataset.cnpj,tr.dataset.nome);});});}
+function delegarFicha(sel){var c=$(sel); if(!c||c.__deleg)return; c.__deleg=true;
+  c.addEventListener("click",function(ev){var row=ev.target.closest("[data-cnpj]");
+    if(row&&c.contains(row))abrirFicha(row.dataset.cnpj,row.dataset.nome);});}
+function ligarFicha(sel){delegarFicha(sel);}
+function ligarFichaTab(sel){delegarFicha(sel);}
 
 function abrirFicha(cnpj,nome){
   var shard=cnpj.slice(0,2), raiz=raizDe(cnpj);
