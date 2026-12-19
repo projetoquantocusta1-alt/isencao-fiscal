@@ -62,6 +62,24 @@ main{width:100%;max-width:1040px;margin:0 auto;padding:28px 24px 60px}
 .visual h2{font-size:18px}
 .dica{color:var(--qc-ardosia);font-size:12.5px}
 .canvas-box{position:relative;height:280px}
+.canvas-box.alto{height:360px}
+
+/* linha de visitas no hero */
+.visitas-linha{margin:0 0 14px}
+.visitas{display:inline-flex;align-items:center;gap:7px;color:#9FB4CC;font-size:12.5px;font-weight:600}
+.visitas b{color:#fff;font-family:var(--qc-fonte-dados)}
+.vis-ponto{width:7px;height:7px;border-radius:50%;background:var(--qc-verde-claro);
+  box-shadow:0 0 0 0 rgba(63,196,145,.6);animation:pulso 2s infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(63,196,145,.5)}70%{box-shadow:0 0 0 7px rgba(63,196,145,0)}100%{box-shadow:0 0 0 0 rgba(63,196,145,0)}}
+
+/* texto compacto e caixa de aviso (projeções) */
+.texto.compacto{border:0;padding:0;background:none;font-size:14.5px}
+.texto.compacto p{margin:0 0 8px}
+.texto.compacto .eq{font-family:var(--qc-fonte-dados);background:var(--qc-cinza);
+  padding:8px 12px;border-radius:8px;display:inline-block;font-size:13px}
+.aviso-box{background:#FFF8EC;border:1px solid #F0DCB4}
+.aviso-box h2{font-size:16px;color:#8A6D2F;margin-bottom:6px}
+.aviso-box p{margin:0;color:#6B5626;font-size:14px}
 
 /* ===== Barras (programas) ===== */
 .barras{display:flex;flex-direction:column;gap:9px}

@@ -23,6 +23,56 @@ function extenso(v){
 }
 function periodo(a,b){ return a===b ? a : (a+"–"+b); }
 
+/* ---------- cores da marca ---------- */
+var COR={navy:"#10243A",azul:"#2463A6",azulClaro:"#6FA3DC",verde:"#23966B",
+  verdeClaro:"#3FC491",ardosia:"#5B7189",cinza:"#F1F4F7",ambar:"#D69A32"};
+var PARCIAIS={};
+
+/* rótulo em R$ bi no topo das barras */
+var rotuloBi={
+  id:"rotuloBi",
+  afterDatasetsDraw:function(ch){
+    var ctx=ch.ctx, ds=ch.data.datasets[0], meta=ch.getDatasetMeta(0);
+    ctx.save();
+    ctx.font="600 11px 'IBM Plex Mono', monospace";
+    ctx.fillStyle=COR.navy; ctx.textAlign="center";
+    meta.data.forEach(function(bar,i){
+      var v=ds.data[i]; if(v==null) return;
+      var txt=v>=1 ? v.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}) :
+        v.toLocaleString("pt-BR",{minimumFractionDigits:0,maximumFractionDigits:1});
+      ctx.fillText(txt, bar.x, bar.y-6);
+    });
+    ctx.restore();
+  }
+};
+
+/* animação de contagem (conta até o valor) */
+function animar(el, ate, fmt){
+  var dur=900, ini=null;
+  function passo(t){
+    if(!ini) ini=t;
+    var p=Math.min((t-ini)/dur,1);
+    var e=1-Math.pow(1-p,3); // easeOut
+    el.textContent=fmt(ate*e);
+    if(p<1) requestAnimationFrame(passo);
+  }
+  requestAnimationFrame(passo);
+}
+
+/* contador de visitas (GoatCounter), igual aos outros sites */
+function visitas(){
+  try{
+    fetch("https://quantocustaum.goatcounter.com/counter/TOTAL.json")
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){
+        var n=d&&parseInt(String(d.count||"").replace(/\D/g,""),10);
+        if(!n) return;
+        var linha=document.querySelector("[data-visitas]");
+        if(linha){ linha.querySelector("b").textContent=n.toLocaleString("pt-BR"); linha.hidden=false; }
+      }).catch(function(){});
+  }catch(e){}
+}
+
 /* ---------- navegação ---------- */
 function mostrar(pag){
   $$(".pagina").forEach(function(s){ s.classList.toggle("ativa", s.dataset.pag===pag); });
@@ -45,15 +95,18 @@ function carregar(url){ return fetch(url).then(function(r){ if(!r.ok) throw new 
 
 var RESUMO=null, EMPRESAS=null, detCache={};
 
-carregar("dados/resumo.json?v=1").then(function(d){
-  RESUMO=d; pintarInicio(d); pintarProgramas(d); pintarMetodo(d);
-}).catch(function(){ 
+carregar("dados/resumo.json?v=2").then(function(d){
+  RESUMO=d;
+  (d.projecao&&d.projecao.parciais||[]).forEach(function(a){ PARCIAIS[a]=true; });
+  pintarInicio(d); pintarProgramas(d); pintarProjecoes(d); pintarMetodo(d);
+}).catch(function(){
   $("#i-total").textContent="indisponível";
 });
+visitas();
 
 /* ---------- INÍCIO ---------- */
 function pintarInicio(d){
-  $("#i-total").textContent=compact(d.total);
+  animar($("#i-total"), d.total, compact);
   $("#i-ext").textContent="Ou seja, "+extenso(d.total)+" que deixaram de entrar nos cofres públicos.";
   var anos=d.anos, pi=anos[0], pf=anos[anos.length-1];
   var nprog=d.porPrograma.length;
@@ -68,18 +121,22 @@ function pintarInicio(d){
     return '<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>';
   }).join("");
 
-  // gráfico por ano
+  // gráfico por ano (anos parciais em âmbar)
   if(window.Chart){
     var cv=$("#g-ano");
     new Chart(cv.getContext("2d"),{
       type:"bar",
       data:{labels:d.porAno.map(function(x){return x[0];}),
         datasets:[{data:d.porAno.map(function(x){return x[1]/1e9;}),
-          backgroundColor:"#2463A6",borderRadius:5,maxBarThickness:46}]},
-      options:{responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return compact(c.raw*1e9);}}}},
-        scales:{y:{ticks:{callback:function(v){return v+" bi";}},grid:{color:"#EEF2F6"}},
-          x:{grid:{display:false}}}}
+          backgroundColor:d.porAno.map(function(x){return PARCIAIS[x[0]]?COR.ambar:COR.azul;}),
+          borderRadius:5,maxBarThickness:46}]},
+      options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:22}},
+        plugins:{legend:{display:false},tooltip:{callbacks:{
+          title:function(c){return c[0].label+(PARCIAIS[c[0].label]?" (parcial)":"");},
+          label:function(c){return compact(c.raw*1e9);}}}},
+        scales:{y:{ticks:{callback:function(v){return "R$ "+v+" bi";}},grid:{color:"#EEF2F6"},beginAtZero:true},
+          x:{grid:{display:false}}}},
+      plugins:[rotuloBi]
     });
   }
 
@@ -106,6 +163,73 @@ function pintarBarras(cont, pares){
 
 /* ---------- PROGRAMAS ---------- */
 function pintarProgramas(d){ pintarBarras($("#p-lista"), d.porPrograma); }
+
+/* ---------- PROJEÇÕES ---------- */
+function pintarProjecoes(d){
+  var pj=d.projecao; if(!pj) return;
+  var bi=function(v){return "R$ "+(v/1e9).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+" bi";};
+
+  // KPIs
+  var futUlt=pj.futuros[pj.futuros.length-1];
+  var kpis=[
+    [(pj.slope>=0?"+":"")+bi(pj.slope),"de crescimento por ano"],
+    [(pj.r2*100).toFixed(0)+"%","de aderência da reta (R²)"],
+    [bi(pj.futuros[0][1]),"projetado para "+pj.futuros[0][0]],
+    [bi(futUlt[1]),"projetado para "+futUlt[0]]
+  ];
+  $("#pj-kpis").innerHTML=kpis.map(function(k){
+    return '<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>';}).join("");
+
+  // dados do gráfico
+  var obs=d.porAno;                       // [[ano,valor]]
+  var anosObs=obs.map(function(x){return x[0];});
+  var anosFut=pj.futuros.map(function(x){return String(x[0]);});
+  var labels=anosObs.concat(anosFut);
+  var barras=obs.map(function(x){return x[1]/1e9;}).concat(anosFut.map(function(){return null;}));
+  var corBar=obs.map(function(x){return PARCIAIS[x[0]]?COR.ambar:COR.azul;}).concat(anosFut.map(function(){return COR.azul;}));
+  // linha de tendência: ajustada nos anos observados + projeção
+  var trend={}; pj.tendencia.forEach(function(x){trend[String(x[0])]=x[1];});
+  pj.futuros.forEach(function(x){trend[String(x[0])]=x[1];});
+  var linha=labels.map(function(a){return trend[a]!=null?trend[a]/1e9:null;});
+  var corte=pj.anoCorte;
+
+  if(window.Chart){
+    new Chart($("#g-proj").getContext("2d"),{
+      data:{labels:labels,datasets:[
+        {type:"bar",label:"Reportado",data:barras,backgroundColor:corBar,borderRadius:5,maxBarThickness:40,order:2},
+        {type:"line",label:"Tendência / projeção",data:linha,borderColor:COR.verde,
+          backgroundColor:COR.verde,borderWidth:2.5,pointRadius:3,pointBackgroundColor:COR.verde,
+          tension:0,order:1,
+          segment:{borderDash:function(c){ return Number(labels[c.p1DataIndex])>corte ? [6,5] : undefined; }}}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:10}},
+        interaction:{mode:"index",intersect:false},
+        plugins:{legend:{display:true,labels:{boxWidth:14,usePointStyle:true,font:{size:12}}},
+          tooltip:{callbacks:{
+            title:function(c){var y=c[0].label; return y+(PARCIAIS[y]?" (parcial)":(Number(y)>corte?" (projetado)":""));},
+            label:function(c){ if(c.raw==null) return null; return c.dataset.label+": "+compact(c.raw*1e9);}}}},
+        scales:{y:{ticks:{callback:function(v){return "R$ "+v+" bi";}},grid:{color:"#EEF2F6"},beginAtZero:true},
+          x:{grid:{display:false}}}}
+    });
+  }
+
+  // projeção futura (barras)
+  pintarBarras($("#pj-futuros"), pj.futuros.map(function(x){return [String(x[0]),x[1]];}));
+
+  // como foi feita
+  var eqSlope=(pj.slope/1e9).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+  var eqInt=(pj.intercept/1e9).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+  $("#pj-metodo").innerHTML=
+    "<p>"+esc(pj.metodo)+"</p>"+
+    "<p>A reta estimada é:</p>"+
+    '<p class="eq">valor ≈ '+eqSlope+' bi × (ano − '+pj.anoBase+') + '+eqInt+' bi</p>'+
+    "<p>Ou seja, o total cresce cerca de <b>R$ "+eqSlope+" bi por ano</b>. "+
+    "A reta explica <b>"+(pj.r2*100).toFixed(0)+"%</b> da variação dos anos usados (R² = "+pj.r2.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+").</p>";
+
+  // aviso
+  $("#pj-aviso").innerHTML="<h2>⚠️ Leia com cuidado</h2><p>Os anos de <b>"+pj.parciais.join(" e ")+
+    "</b> ainda estão em consolidação na Receita (a declaração de cada ano chega no ano seguinte), por isso aparecem bem abaixo da tendência. A projeção é uma <b>tendência estatística</b>, não uma previsão oficial: serve para dar ordem de grandeza, não um número exato.</p>";
+}
 
 /* ---------- MÉTODO ---------- */
 function pintarMetodo(d){

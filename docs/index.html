@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Isenção Fiscal — Quanto Custa</title>
+<title>Quanto o Brasil dá de incentivos fiscais — Quanto Custa</title>
 <link rel="icon" href="marca/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="Isenção Fiscal — Quanto Custa">
+<meta property="og:title" content="Quanto o Brasil dá de incentivos fiscais — Quanto Custa">
 <meta property="og:description" content="Quanto o Brasil deixa de arrecadar com incentivos fiscais às empresas: IRPJ e CSLL desonerados por mais de 50 mil empresas entre 2015 e 2025, empresa por empresa, programa por programa. Dados oficiais da Receita Federal.">
 <meta property="og:image" content="https://quantocustaum.com/og.png">
 <meta property="og:url" content="https://quantocustaum.com/isencao-fiscal/">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="marca/tokens.css?v=1">
-<link rel="stylesheet" href="isencao.css?v=1">
+<link rel="stylesheet" href="isencao.css?v=2">
 </head>
 <body>
 <aside class="menu" id="menu" aria-label="Menu">
@@ -27,6 +27,7 @@
     <button data-pag="inicio" class="ativo">Início</button>
     <button data-pag="empresas">Empresas</button>
     <button data-pag="programas">Programas</button>
+    <button data-pag="projecoes">Projeções</button>
     <button data-pag="metodo">Método</button>
   </nav>
   <p class="menu-rodape" id="atualizado"></p>
@@ -44,11 +45,12 @@
     <!-- INÍCIO -->
     <section class="pagina ativa" data-pag="inicio">
       <div class="destaque">
+        <div class="visitas-linha" data-visitas hidden><span class="visitas"><span class="vis-ponto" aria-hidden="true"></span><b>—</b> visitas ao Quanto Custa</span></div>
         <p class="selo">Transparência independente · dados oficiais da Receita Federal</p>
-        <h1>Quanto o Brasil deixa de arrecadar com as empresas?</h1>
+        <h1>Quanto o Brasil dá de incentivos fiscais</h1>
         <p class="hero-sub">Imposto de Renda da Pessoa Jurídica (IRPJ) e CSLL que as empresas <b>deixaram de pagar</b> graças a incentivos, isenções e reduções fiscais — empresa por empresa, programa por programa.</p>
-        <p class="destaque-rot">Total desonerado de 2015 a 2025</p>
-        <div class="destaque-valor" id="i-total">—</div>
+        <p class="destaque-rot">Total em incentivos de 2015 a 2025</p>
+        <div class="destaque-valor num" id="i-total">—</div>
         <p class="extenso" id="i-ext"></p>
         <p class="destaque-nota">Valores nominais (sem correção pela inflação), como declarados à Receita Federal na ECF.</p>
       </div>
@@ -93,6 +95,27 @@
       <div id="p-lista" class="barras grande"></div>
     </section>
 
+    <!-- PROJEÇÕES -->
+    <section class="pagina" data-pag="projecoes">
+      <h1 class="titulo-pag">Projeções</h1>
+      <p class="sub-pag">Para onde caminha o total de incentivos fiscais em IRPJ e CSLL, segundo a tendência dos anos já consolidados — com uma projeção por regressão linear para os próximos anos.</p>
+
+      <div class="kpis" id="pj-kpis"></div>
+
+      <article class="visual"><header><h2>Tendência e projeção</h2><span class="dica">barras = reportado · linha = tendência e projeção</span></header>
+        <div class="canvas-box alto"><canvas id="g-proj"></canvas></div></article>
+
+      <div class="grade">
+        <article class="visual"><header><h2>Projeção para os próximos anos</h2></header>
+          <div id="pj-futuros" class="barras grande"></div>
+          <p class="dica" style="margin-top:12px">Valores estimados pela reta de tendência. Não são previsões oficiais da Receita Federal.</p></article>
+        <article class="visual"><header><h2>Como a projeção foi feita</h2></header>
+          <div class="texto compacto" id="pj-metodo"></div></article>
+      </div>
+
+      <article class="visual aviso-box" id="pj-aviso"></article>
+    </section>
+
     <!-- MÉTODO -->
     <section class="pagina" data-pag="metodo">
       <h1 class="titulo-pag">Método e fonte</h1>
@@ -117,6 +140,7 @@
         <ul>
           <li>Esta página cobre, por enquanto, apenas <b>IRPJ e CSLL</b> (via ECF). Outros tributos — como PIS/Cofins e benefícios de regimes aduaneiros especiais — também são publicados pela Receita e serão incluídos em etapas seguintes.</li>
           <li>Uma mesma empresa pode aparecer com valores em vários anos; o total mostrado é a soma do período.</li>
+          <li><b>Os anos de 2024 e 2025 ainda estão em consolidação.</b> A ECF de cada ano só é entregue no ano seguinte, então os valores desses anos tendem a subir conforme novas declarações chegam — por isso aparecem bem abaixo da tendência. A projeção (aba “Projeções”) é ajustada apenas nos anos já completos (2015–2023).</li>
           <li>Os dados são autodeclarados pelas empresas e consolidados pela Receita Federal.</li>
         </ul>
 
@@ -134,7 +158,7 @@
 </div>
 
 <script src="vendor/chart.umd.js"></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 <script src="doacao.js?v=2" defer></script>
 <!-- contador de visitas sem cookies e sem dados pessoais (GoatCounter) -->
 <script data-goatcounter="https://quantocustaum.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
