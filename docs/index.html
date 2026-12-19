@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isenção Fiscal — Quanto Custa</title>
+<link rel="icon" href="marca/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Isenção Fiscal — Quanto Custa">
+<meta property="og:description" content="Quanto o Brasil deixa de arrecadar com incentivos fiscais às empresas: IRPJ e CSLL desonerados por mais de 50 mil empresas entre 2015 e 2025, empresa por empresa, programa por programa. Dados oficiais da Receita Federal.">
+<meta property="og:image" content="https://quantocustaum.com/og.png">
+<meta property="og:url" content="https://quantocustaum.com/isencao-fiscal/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Quanto o Brasil deixa de arrecadar com incentivos fiscais às empresas: IRPJ e CSLL desonerados por mais de 50 mil empresas entre 2015 e 2025, empresa por empresa, programa por programa. Dados oficiais da Receita Federal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="marca/tokens.css?v=1">
+<link rel="stylesheet" href="isencao.css?v=1">
+</head>
+<body>
+<aside class="menu" id="menu" aria-label="Menu">
+  <a class="marca" href="https://quantocustaum.com/" title="Voltar ao início do Quanto Custa"><span class="marca-col"><img class="marca-logo" src="marca/logo-horizontal-negativo.svg" alt="Quanto Custa?" width="164" height="30"><small class="marca-sub">Isenção Fiscal</small></span></a>
+  <nav>
+    <a class="hub-link" href="https://quantocustaum.com/" title="Voltar ao início do Quanto Custa">← Esferas</a>
+    <button data-pag="inicio" class="ativo">Início</button>
+    <button data-pag="empresas">Empresas</button>
+    <button data-pag="programas">Programas</button>
+    <button data-pag="metodo">Método</button>
+  </nav>
+  <p class="menu-rodape" id="atualizado"></p>
+</aside>
+<div class="veu" id="veu" hidden></div>
+
+<div class="conteudo">
+  <header class="topo-movel">
+    <button class="hamburguer" id="abrir-menu" aria-label="Abrir menu" aria-controls="menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <span class="topo-marca"><img class="marca-logo" src="marca/logo-horizontal-negativo.svg" alt="Quanto Custa?" width="131" height="24"><small>Isenção Fiscal</small></span>
+    <a class="hub-link topo" href="https://quantocustaum.com/">← Início</a>
+  </header>
+
+  <main>
+    <!-- INÍCIO -->
+    <section class="pagina ativa" data-pag="inicio">
+      <div class="destaque">
+        <p class="selo">Transparência independente · dados oficiais da Receita Federal</p>
+        <h1>Quanto o Brasil deixa de arrecadar com as empresas?</h1>
+        <p class="hero-sub">Imposto de Renda da Pessoa Jurídica (IRPJ) e CSLL que as empresas <b>deixaram de pagar</b> graças a incentivos, isenções e reduções fiscais — empresa por empresa, programa por programa.</p>
+        <p class="destaque-rot">Total desonerado de 2015 a 2025</p>
+        <div class="destaque-valor" id="i-total">—</div>
+        <p class="extenso" id="i-ext"></p>
+        <p class="destaque-nota">Valores nominais (sem correção pela inflação), como declarados à Receita Federal na ECF.</p>
+      </div>
+      <div class="kpis" id="i-kpis"></div>
+      <div class="grade">
+        <article class="visual"><header><h2>Quanto foi desonerado por ano</h2><span class="dica">IRPJ + CSLL, em R$ bilhões</span></header>
+          <div class="canvas-box"><canvas id="g-ano"></canvas></div></article>
+        <article class="visual"><header><h2>Maiores programas de incentivo</h2><span class="dica">soma de 2015 a 2025</span></header>
+          <div id="i-prog" class="barras"></div></article>
+      </div>
+      <article class="visual"><header><h2>As 10 empresas mais desoneradas</h2><span class="dica">toque para ver o detalhe</span></header>
+        <ol class="top10" id="i-top"></ol>
+        <p class="ver-mais"><button type="button" data-ir="empresas">Ver todas as 52.993 empresas →</button></p></article>
+    </section>
+
+    <!-- EMPRESAS -->
+    <section class="pagina" data-pag="empresas">
+      <h1 class="titulo-pag">Empresas desoneradas</h1>
+      <p class="sub-pag">Cada empresa que declarou ter deixado de pagar IRPJ ou CSLL por algum incentivo fiscal, de 2015 a 2025. Toque numa empresa para ver o detalhe por programa e por ano.</p>
+      <div class="segmentacoes">
+        <label class="busca">Buscar<input id="f-busca" type="search" placeholder="Nome da empresa ou CNPJ" autocomplete="off"></label>
+        <label>Ordenar por<select id="f-ordem">
+          <option value="total">Maior valor</option>
+          <option value="totalasc">Menor valor</option>
+          <option value="nome">Nome (A–Z)</option>
+        </select></label>
+      </div>
+      <p class="aviso" id="e-contagem"></p>
+      <div class="tabela-rol">
+        <table class="tabela" id="e-tabela">
+          <thead><tr><th class="col-pos">#</th><th>Empresa</th><th class="col-num">Total desonerado</th><th class="col-per">Período</th></tr></thead>
+          <tbody id="e-corpo"></tbody>
+        </table>
+      </div>
+      <p class="ver-mais"><button type="button" id="e-mais" hidden>Mostrar mais</button></p>
+    </section>
+
+    <!-- PROGRAMAS -->
+    <section class="pagina" data-pag="programas">
+      <h1 class="titulo-pag">Programas de incentivo</h1>
+      <p class="sub-pag">Quanto cada programa de incentivo fiscal custou em IRPJ e CSLL não arrecadados, somando 2015 a 2025.</p>
+      <div id="p-lista" class="barras grande"></div>
+    </section>
+
+    <!-- MÉTODO -->
+    <section class="pagina" data-pag="metodo">
+      <h1 class="titulo-pag">Método e fonte</h1>
+      <div class="texto">
+        <h3>De onde vêm os dados</h3>
+        <p>Todos os números desta página vêm da <b>Receita Federal do Brasil</b>, do conjunto de dados abertos <b>“Renúncias Fiscais de Tributos Federais”</b>, arquivo <b>“(ECF) Renúncia de IRPJ e CSLL”</b>. A ECF (Escrituração Contábil Fiscal) é a declaração anual em que cada empresa informa quanto deixou de pagar de Imposto de Renda (IRPJ) e Contribuição Social sobre o Lucro Líquido (CSLL) por conta de incentivos, isenções, reduções e benefícios fiscais previstos em lei.</p>
+        <p>A fonte oficial está em <a href="https://dados.gov.br/dados/conjuntos-dados/renuncias-fiscais-de-tributos-federais" target="_blank" rel="noopener">dados.gov.br — Renúncias Fiscais de Tributos Federais</a>.</p>
+
+        <h3>O que a página mostra</h3>
+        <ul>
+          <li>Período coberto: <b id="m-periodo">—</b>.</li>
+          <li><b id="m-empresas">—</b> empresas (CNPJ) com algum valor desonerado no período.</li>
+          <li>Total desonerado: <b id="m-total">—</b> (soma de todos os programas e anos).</li>
+          <li>São <b id="m-progs">—</b> programas de incentivo diferentes, como Prouni, PAT (alimentação do trabalhador), Lei Rouanet (Pronac), SUDAM/SUDENE, incentivo ao desporto, PERSE, Rota 2030, fundos da criança e do idoso, entre outros.</li>
+        </ul>
+
+        <h3>Como ler os valores</h3>
+        <p>“Desonerado” ou “renunciado” quer dizer: imposto que a empresa <b>deixou de pagar</b> dentro da lei, por causa de um incentivo fiscal. Não é dívida, não é sonegação e não é irregularidade — é um benefício fiscal legal. O objetivo aqui é dar transparência a <b>quem</b> recebe esses benefícios e <b>quanto</b> eles custam para o país em arrecadação.</p>
+        <p>Os valores estão em <b>reais nominais</b> (do ano da declaração), sem correção pela inflação, exatamente como constam na base da Receita.</p>
+
+        <h3>Limites e cuidados</h3>
+        <ul>
+          <li>Esta página cobre, por enquanto, apenas <b>IRPJ e CSLL</b> (via ECF). Outros tributos — como PIS/Cofins e benefícios de regimes aduaneiros especiais — também são publicados pela Receita e serão incluídos em etapas seguintes.</li>
+          <li>Uma mesma empresa pode aparecer com valores em vários anos; o total mostrado é a soma do período.</li>
+          <li>Os dados são autodeclarados pelas empresas e consolidados pela Receita Federal.</li>
+        </ul>
+
+        <h3>Projeto</h3>
+        <p>Quanto Custa é um projeto independente de transparência, sem vínculo com a Receita Federal ou qualquer órgão público. Todo o código é aberto.</p>
+      </div>
+    </section>
+
+    <p class="rodape">Quanto Custa · projeto independente, sem vínculo com a Receita Federal · dados públicos · <a href="https://quantocustaum.com/sobre/">Sobre</a> · <a href="https://quantocustaum.com/privacidade/">Privacidade</a> · <a href="https://github.com/projetoquantocusta1-alt/isencao-fiscal/issues">Pedir correção</a> · <a href="https://github.com/projetoquantocusta1-alt/isencao-fiscal">Código aberto</a></p>
+  </main>
+</div>
+
+<div class="veu-ficha" id="ficha" hidden role="dialog" aria-modal="true">
+  <div class="ficha-caixa"><button class="fechar" id="ficha-fechar" type="button" aria-label="Fechar">×</button><div id="ficha-corpo"></div></div>
+</div>
+
+<script src="vendor/chart.umd.js"></script>
+<script src="app.js?v=1"></script>
+<script src="doacao.js?v=2" defer></script>
+<!-- contador de visitas sem cookies e sem dados pessoais (GoatCounter) -->
+<script data-goatcounter="https://quantocustaum.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
